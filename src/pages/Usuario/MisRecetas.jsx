@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import Loading from "../../components/Loading";
 import { UserContext } from "../../context/UserProvider";
 import { getCategorias } from "../../helpers/categorias";
-import { createReceta, getRecetas } from "../../helpers/recetas";
+import { DEFAULT_RECIPE_IMAGE, imagenFallback, recetaImagen } from "../../helpers/images";
+import { createReceta, deleteReceta, getRecetas, updateReceta } from "../../helpers/recetas";
 import "./MisRecetas.css";
 
 const formInicial = {
@@ -13,9 +14,11 @@ const formInicial = {
     pasos: "",
     categoria_id: "",
     tiempo_preparacion: "",
-    imagen: "/img/fondo-login.webp",
+    imagen: DEFAULT_RECIPE_IMAGE,
+    usar_imagen_default: true,
     es_premium: false,
     precio: "",
+    imagen_archivo: null,
 };
 
 const fecha = (valor) =>
@@ -24,6 +27,12 @@ const fecha = (valor) =>
         month: "short",
         year: "numeric",
     });
+
+const lineas = (texto = "") =>
+    texto
+        .split(/\r?\n/)
+        .map((linea) => linea.trim())
+        .filter(Boolean);
 
 const MisRecetas = () => {
     const { user } = useContext(UserContext);
@@ -34,6 +43,7 @@ const MisRecetas = () => {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
+    const [editando, setEditando] = useState(null);
 
     const cargarDatos = async () => {
         setError("");
@@ -71,6 +81,15 @@ const MisRecetas = () => {
 
     const handleChange = (e) => {
         const { name, value, type, checked } = e.target;
+        if (type === "file") {
+            setFormData((prev) => ({
+                ...prev,
+                imagen_archivo: e.target.files?.[0] || null,
+                usar_imagen_default: !e.target.files?.[0] && prev.usar_imagen_default,
+            }));
+            return;
+        }
+
         setFormData((prev) => ({
             ...prev,
             [name]: type === "checkbox" ? checked : value,
@@ -82,8 +101,46 @@ const MisRecetas = () => {
             ...formInicial,
             categoria_id: categorias[0]?.id || "",
         });
+        setEditando(null);
         setError("");
         setModal(true);
+    };
+
+    const abrirEdicion = (receta) => {
+        setFormData({
+            titulo: receta.titulo || "",
+            descripcion: receta.descripcion || "",
+            ingredientes: receta.ingredientes || "",
+            pasos: receta.pasos || "",
+            categoria_id: receta.categoria_id || categorias[0]?.id || "",
+            tiempo_preparacion: receta.tiempo_preparacion || "",
+            imagen: receta.imagen || DEFAULT_RECIPE_IMAGE,
+            usar_imagen_default: !receta.imagen || receta.imagen === DEFAULT_RECIPE_IMAGE,
+            imagen_archivo: null,
+            es_premium: Boolean(receta.es_premium),
+            precio: receta.precio || "",
+        });
+        setEditando(receta);
+        setError("");
+        setModal(true);
+    };
+
+    const crearPayload = () => {
+        const payload = new FormData();
+        payload.append("titulo", formData.titulo);
+        payload.append("descripcion", formData.descripcion);
+        payload.append("ingredientes", formData.ingredientes);
+        payload.append("pasos", formData.pasos);
+        payload.append("categoria_id", Number(formData.categoria_id));
+        payload.append("tiempo_preparacion", Number(formData.tiempo_preparacion || 0));
+        payload.append("imagen", formData.usar_imagen_default ? DEFAULT_RECIPE_IMAGE : (formData.imagen || DEFAULT_RECIPE_IMAGE));
+        payload.append("es_premium", formData.es_premium ? "1" : "0");
+        payload.append("precio", formData.es_premium ? Number(formData.precio || 0) : "");
+        if (formData.imagen_archivo) {
+            payload.append("imagen_archivo", formData.imagen_archivo);
+        }
+
+        return payload;
     };
 
     const guardarReceta = async (e) => {
@@ -92,18 +149,32 @@ const MisRecetas = () => {
         setError("");
 
         try {
-            const payload = {
-                ...formData,
-                categoria_id: Number(formData.categoria_id),
-                tiempo_preparacion: Number(formData.tiempo_preparacion || 0),
-                precio: formData.es_premium ? Number(formData.precio || 0) : null,
-            };
+            const receta = editando
+                ? await updateReceta(editando.id, crearPayload())
+                : await createReceta(crearPayload());
 
-            const receta = await createReceta(payload);
-            setRecetas((prev) => [receta, ...prev]);
+            setRecetas((prev) => editando
+                ? prev.map((item) => item.id === receta.id ? receta : item)
+                : [receta, ...prev]);
             setModal(false);
+            setEditando(null);
         } catch (err) {
-            setError(err.message || "No se pudo publicar la receta.");
+            setError(err.message || "No se pudo guardar la receta.");
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const eliminarReceta = async (receta) => {
+        if (!window.confirm(`Eliminar "${receta.titulo}"?`)) return;
+        setSaving(true);
+        setError("");
+
+        try {
+            await deleteReceta(receta.id);
+            setRecetas((prev) => prev.filter((item) => item.id !== receta.id));
+        } catch (err) {
+            setError(err.message || "No se pudo eliminar la receta.");
         } finally {
             setSaving(false);
         }
@@ -155,7 +226,7 @@ const MisRecetas = () => {
                 <div className="mis-recetas-grid">
                     {misRecetas.map((receta) => (
                         <article key={receta.id} className="mis-receta-card">
-                            <img src={receta.imagen || "/img/fondo-login.webp"} alt={receta.titulo} />
+                            <img src={recetaImagen(receta.imagen)} alt={receta.titulo} onError={imagenFallback} />
                             <div>
                                 <small>{receta.categoria?.nombre || "Sin categoria"} · {fecha(receta.created_at)}</small>
                                 <h2>{receta.titulo}</h2>
@@ -167,7 +238,11 @@ const MisRecetas = () => {
                                 </div>
                                 <footer>
                                     <b>{receta.es_premium ? `Premium $${receta.precio}` : "Gratis"}</b>
-                                    <Link to={`/recetas/${receta.id}`}>Ver detalle</Link>
+                                    <div className="mis-receta-actions">
+                                        <Link to={`/recetas/${receta.id}`}>Ver detalle</Link>
+                                        <button type="button" onClick={() => abrirEdicion(receta)}>Editar</button>
+                                        <button type="button" onClick={() => eliminarReceta(receta)} disabled={saving}>Eliminar</button>
+                                    </div>
                                 </footer>
                             </div>
                         </article>
@@ -179,8 +254,8 @@ const MisRecetas = () => {
                 <div className="mis-recetas-modal-backdrop" onClick={() => setModal(false)}>
                     <form className="mis-recetas-form" onSubmit={guardarReceta} onClick={(e) => e.stopPropagation()}>
                         <div className="mis-recetas-form-head">
-                            <span>Nueva receta</span>
-                            <h2>Publicar en ChefIA</h2>
+                            <span>{editando ? "Editar receta" : "Nueva receta"}</span>
+                            <h2>{editando ? "Actualizar publicacion" : "Publicar en ChefIA"}</h2>
                             <p>Llena los datos principales. Si marcas premium, ingredientes y pasos se bloquean hasta la compra.</p>
                         </div>
 
@@ -209,20 +284,75 @@ const MisRecetas = () => {
                             </label>
                         </div>
 
-                        <label>
-                            <span>Imagen</span>
-                            <input name="imagen" value={formData.imagen} onChange={handleChange} />
-                        </label>
+                        <div className="mis-recetas-image-options">
+                            <label className="mis-recetas-check">
+                                <input
+                                    type="checkbox"
+                                    name="usar_imagen_default"
+                                    checked={formData.usar_imagen_default && !formData.imagen_archivo}
+                                    onChange={handleChange}
+                                    disabled={Boolean(formData.imagen_archivo)}
+                                />
+                                <span>Usar imagen por defecto</span>
+                            </label>
+
+                            <label>
+                                <span>Subir imagen</span>
+                                <input type="file" name="imagen_archivo" accept="image/jpeg,image/png,image/webp" onChange={handleChange} />
+                                <small>Opcional. Puedes subir JPG, PNG o WEBP. Si no eliges una, ChefIA usara la imagen por defecto.</small>
+                            </label>
+                        </div>
 
                         <label>
                             <span>Ingredientes</span>
-                            <textarea name="ingredientes" value={formData.ingredientes} onChange={handleChange} rows="5" required />
+                            <textarea
+                                name="ingredientes"
+                                value={formData.ingredientes}
+                                onChange={handleChange}
+                                rows="5"
+                                required
+                                placeholder={"Escribe un ingrediente por linea\nEjemplo:\nTortillas\nSalsa verde\nPollo deshebrado"}
+                            />
+                            <small>Cada renglon se mostrara como un ingrediente separado.</small>
                         </label>
 
                         <label>
                             <span>Pasos</span>
-                            <textarea name="pasos" value={formData.pasos} onChange={handleChange} rows="5" required />
+                            <textarea
+                                name="pasos"
+                                value={formData.pasos}
+                                onChange={handleChange}
+                                rows="5"
+                                required
+                                placeholder={"Escribe un paso por linea\nEjemplo:\nCalienta la salsa.\nAgrega los totopos.\nSirve con pollo y crema."}
+                            />
+                            <small>Cada renglon se convertira en un paso numerado dentro del detalle.</small>
                         </label>
+
+                        {(lineas(formData.ingredientes).length > 0 || lineas(formData.pasos).length > 0) && (
+                            <div className="mis-recetas-preview">
+                                {lineas(formData.ingredientes).length > 0 && (
+                                    <div>
+                                        <span>Vista de ingredientes</span>
+                                        <ul>
+                                            {lineas(formData.ingredientes).slice(0, 5).map((ingrediente, index) => (
+                                                <li key={`${ingrediente}-${index}`}>- {ingrediente}</li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
+                                {lineas(formData.pasos).length > 0 && (
+                                    <div>
+                                        <span>Vista de pasos</span>
+                                        <ol>
+                                            {lineas(formData.pasos).slice(0, 5).map((paso, index) => (
+                                                <li key={`${paso}-${index}`}>{index + 1}.- {paso}</li>
+                                            ))}
+                                        </ol>
+                                    </div>
+                                )}
+                            </div>
+                        )}
 
                         <label className="mis-recetas-check">
                             <input type="checkbox" name="es_premium" checked={formData.es_premium} onChange={handleChange} />
@@ -238,7 +368,7 @@ const MisRecetas = () => {
 
                         <div className="mis-recetas-form-actions">
                             <button type="button" onClick={() => setModal(false)}>Cancelar</button>
-                            <button type="submit" disabled={saving}>{saving ? "Publicando..." : "Publicar receta"}</button>
+                            <button type="submit" disabled={saving}>{saving ? "Guardando..." : editando ? "Guardar cambios" : "Publicar receta"}</button>
                         </div>
                     </form>
                 </div>

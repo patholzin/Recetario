@@ -178,16 +178,41 @@
     font-weight: 950;
 }
 
-.mis-receta-card a {
+.mis-receta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.mis-receta-card a,
+.mis-receta-actions button {
     min-height: 40px;
     display: inline-flex;
     align-items: center;
     border-radius: 12px;
-    background: #221b15;
-    color: #fff;
     padding: 0 14px;
+    border: 0;
     font-weight: 950;
     text-decoration: none;
+    cursor: pointer;
+}
+
+.mis-receta-card a {
+    background: #221b15;
+    color: #fff;
+}
+
+.mis-receta-actions button {
+    border: 1px solid #e1d6c7;
+    background: #fff;
+    color: #574c40;
+}
+
+.mis-receta-actions button:last-child {
+    border-color: #ffd1d1;
+    background: #fff0f0;
+    color: #9f1d1d;
 }
 
 .mis-recetas-empty,
@@ -283,6 +308,14 @@
     outline: none;
 }
 
+.mis-recetas-form label small,
+.mis-recetas-image-options small {
+    color: #7a6f63;
+    font-size: 12px;
+    font-weight: 750;
+    line-height: 1.45;
+}
+
 .mis-recetas-form textarea {
     resize: vertical;
 }
@@ -304,6 +337,46 @@
 .mis-recetas-check input {
     width: 22px;
     height: 22px;
+}
+
+.mis-recetas-image-options {
+    display: grid;
+    gap: 12px;
+    border: 1px solid #e7dccf;
+    border-radius: 18px;
+    background: #fffaf3;
+    padding: 14px;
+}
+
+.mis-recetas-preview {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.mis-recetas-preview > div {
+    border: 1px solid #e7dccf;
+    border-radius: 16px;
+    background: #fbf7f0;
+    padding: 14px;
+}
+
+.mis-recetas-preview span {
+    color: #6c8b2f;
+    font-size: 12px;
+    font-weight: 950;
+    text-transform: uppercase;
+}
+
+.mis-recetas-preview ul,
+.mis-recetas-preview ol {
+    display: grid;
+    gap: 8px;
+    margin: 10px 0 0;
+    padding-left: 0;
+    color: #332b23;
+    font-weight: 750;
+    list-style: none;
 }
 
 .mis-recetas-form-actions {
@@ -358,5 +431,9 @@
 
     .mis-recetas-form-actions {
         flex-direction: column;
+    }
+
+    .mis-recetas-preview {
+        grid-template-columns: 1fr;
     }
 }

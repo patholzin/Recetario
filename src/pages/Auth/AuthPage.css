@@ -168,6 +168,7 @@
     line-height: 1.45 !important;
     margin: 10px 0 2px !important;
     text-align: left;
+    white-space: pre-line;
 }
 
 .contenedor-principal {

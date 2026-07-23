@@ -50,6 +50,7 @@ const Dashboard = () => {
         comentarios: [],
         favoritos: [],
         reporteVentas: null,
+        reporteResenas: null,
     });
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -66,6 +67,7 @@ const Dashboard = () => {
                     comentarios,
                     favoritos,
                     reporteVentas,
+                    reporteResenas,
                 ] = await Promise.all([
                     fetchJson("/api/recetas", token),
                     fetchJson("/api/categorias", token),
@@ -73,6 +75,7 @@ const Dashboard = () => {
                     fetchJson("/api/comentarios", token),
                     fetchJson("/api/favoritos", token),
                     fetchJson("/api/compras/reporte/ventas", token),
+                    fetchJson("/api/resenas/reporte/general", token),
                 ]);
 
                 setDatos({
@@ -82,6 +85,7 @@ const Dashboard = () => {
                     comentarios,
                     favoritos,
                     reporteVentas,
+                    reporteResenas,
                 });
             } catch (err) {
                 console.log(err);
@@ -100,6 +104,8 @@ const Dashboard = () => {
         const admins = datos.usuarios.filter((usuario) => usuario.role === "admin").length;
         const totalVentas = datos.reporteVentas?.resumen?.total_ventas || 0;
         const totalCompras = datos.reporteVentas?.resumen?.total_compras || 0;
+        const promedioResenas = datos.reporteResenas?.resumen?.promedio_general || 0;
+        const totalResenas = datos.reporteResenas?.resumen?.total_resenas || 0;
 
         return {
             recetas: datos.recetas.length,
@@ -112,6 +118,8 @@ const Dashboard = () => {
             favoritos: datos.favoritos.length,
             totalVentas,
             totalCompras,
+            promedioResenas,
+            totalResenas,
         };
     }, [datos]);
 
@@ -146,6 +154,8 @@ const Dashboard = () => {
 
     const ventasPorReceta = datos.reporteVentas?.ventas_por_receta || [];
     const comprasRecientes = datos.reporteVentas?.compras_recientes || [];
+    const mejoresResenas = datos.reporteResenas?.mejores || [];
+    const peoresResenas = datos.reporteResenas?.peores || [];
     const maxCategoria = Math.max(...recetasPorCategoria.map((categoria) => categoria.total), 1);
 
     if (loading) {
@@ -200,9 +210,9 @@ const Dashboard = () => {
                     <small>Organizacion del recetario</small>
                 </article>
                 <article>
-                    <span>Interacciones</span>
-                    <strong>{metricas.favoritos + metricas.comentarios}</strong>
-                    <small>{metricas.favoritos} favoritos / {metricas.comentarios} comentarios</small>
+                    <span>Reseñas</span>
+                    <strong>{Number(metricas.promedioResenas || 0).toFixed(1)}</strong>
+                    <small>{metricas.totalResenas} calificacion{metricas.totalResenas === 1 ? "" : "es"}</small>
                 </article>
             </section>
 
@@ -231,6 +241,48 @@ const Dashboard = () => {
                             ))}
                         </div>
                     )}
+                </article>
+
+                <article className="dashboard-panel">
+                    <div className="dashboard-panel-heading">
+                        <div>
+                            <span>Calidad</span>
+                            <h2>Mejores calificadas</h2>
+                        </div>
+                    </div>
+
+                    <div className="dashboard-ranking">
+                        {mejoresResenas.length === 0 ? (
+                            <p className="dashboard-empty">Aun no hay reseñas.</p>
+                        ) : mejoresResenas.map((receta, index) => (
+                            <div key={receta.id}>
+                                <span>{index + 1}</span>
+                                <p>{receta.titulo}</p>
+                                <strong>{Number(receta.promedio || 0).toFixed(1)}</strong>
+                            </div>
+                        ))}
+                    </div>
+                </article>
+
+                <article className="dashboard-panel">
+                    <div className="dashboard-panel-heading">
+                        <div>
+                            <span>Atencion</span>
+                            <h2>Peores calificadas</h2>
+                        </div>
+                    </div>
+
+                    <div className="dashboard-ranking">
+                        {peoresResenas.length === 0 ? (
+                            <p className="dashboard-empty">Aun no hay reseñas.</p>
+                        ) : peoresResenas.map((receta, index) => (
+                            <div key={receta.id}>
+                                <span>{index + 1}</span>
+                                <p>{receta.titulo}</p>
+                                <strong>{Number(receta.promedio || 0).toFixed(1)}</strong>
+                            </div>
+                        ))}
+                    </div>
                 </article>
 
                 <article className="dashboard-panel">

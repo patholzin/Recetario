@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from "react";
 import { UserContext } from "../context/UserProvider";
 import { deleteComentario, getComentarios, storeComentario } from "../helpers/comentarios";
+import { imagenFallback, recetaImagen } from "../helpers/images";
 import "./Comentarios.css";
 
 const formatearFecha = (fecha) =>
@@ -60,7 +61,7 @@ const Comentarios = ({ isOpen, onClose, receta, onCommentCreated, onCommentDelet
 
     const handleCrearComentario = async (e) => {
         e.preventDefault();
-        if (!nuevoComentario.trim() || !receta?.id || !user?.id || enviando) return;
+        if (receta?.bloqueada || !nuevoComentario.trim() || !receta?.id || !user?.id || enviando) return;
 
         setEnviando(true);
         try {
@@ -105,7 +106,7 @@ const Comentarios = ({ isOpen, onClose, receta, onCommentCreated, onCommentDelet
 
                 <div className="comentarios-content">
                     <article className="comentarios-recipe">
-                        {receta.imagen && <img src={receta.imagen} alt={receta.titulo} />}
+                        {receta.imagen && <img src={recetaImagen(receta.imagen)} alt={receta.titulo} onError={imagenFallback} />}
                         <div className="comentarios-recipe-body">
                             <div className="comentarios-author">
                                 <span>{iniciales(receta.usuario?.name)}</span>
@@ -152,18 +153,24 @@ const Comentarios = ({ isOpen, onClose, receta, onCommentCreated, onCommentDelet
                     </div>
                 </div>
 
-                <form className="comentarios-form" onSubmit={handleCrearComentario}>
-                    <span>{iniciales(user?.name)}</span>
-                    <input
-                        type="text"
-                        value={nuevoComentario}
-                        onChange={(e) => setNuevoComentario(e.target.value)}
-                        placeholder={`Comentar como ${user?.name || "usuario"}`}
-                    />
-                    <button type="submit" disabled={enviando || !nuevoComentario.trim()}>
-                        Enviar
-                    </button>
-                </form>
+                {receta.bloqueada ? (
+                    <div className="comentarios-locked">
+                        Recibe esta receta premium para participar en los comentarios.
+                    </div>
+                ) : (
+                    <form className="comentarios-form" onSubmit={handleCrearComentario}>
+                        <span>{iniciales(user?.name)}</span>
+                        <input
+                            type="text"
+                            value={nuevoComentario}
+                            onChange={(e) => setNuevoComentario(e.target.value)}
+                            placeholder={`Comentar como ${user?.name || "usuario"}`}
+                        />
+                        <button type="submit" disabled={enviando || !nuevoComentario.trim()}>
+                            Enviar
+                        </button>
+                    </form>
+                )}
             </section>
         </div>
     );

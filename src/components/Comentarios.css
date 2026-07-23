@@ -241,6 +241,17 @@
     cursor: not-allowed;
 }
 
+.comentarios-locked {
+    margin: 0 16px 16px;
+    border: 1px solid #f5d3d3;
+    border-radius: 16px;
+    background: #fff4f4;
+    color: #9f1d1d;
+    padding: 14px 16px;
+    font-weight: 850;
+    line-height: 1.45;
+}
+
 @media (max-width: 640px) {
     .comentarios-overlay {
         padding: 8px;

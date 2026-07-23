@@ -3,10 +3,11 @@ import { Link, Navigate } from "react-router-dom";
 import Loading from "../../components/Loading";
 import { UserContext } from "../../context/UserProvider";
 import { getCategorias } from "../../helpers/categorias";
+import { imagenFallback, recetaImagen } from "../../helpers/images";
 import { getRecetas } from "../../helpers/recetas";
 import "./Home.css";
 
-const NUM_RECETAS_HOME = 10;
+const NUM_RECETAS_HOME = 4;
 
 const categoriasBase = [
     { nombre: "Desayunos", inicial: "D" },
@@ -294,7 +295,7 @@ const Home = () => {
                                 >
                                     <div className="home-recipe-image">
                                         {receta.imagen ? (
-                                            <img src={receta.imagen} alt={receta.titulo} />
+                                            <img src={recetaImagen(receta.imagen)} alt={receta.titulo} onError={imagenFallback} />
                                         ) : (
                                             <span>ChefIA</span>
                                         )}
@@ -318,11 +319,11 @@ const Home = () => {
 
                 <section id="inspiracion" className="home-inspiration">
                     <div>
-                        <span>Siguiente mejora</span>
-                        <h2>Una base visual solida para seguir creciendo.</h2>
+                        <span>ChefIA contigo</span>
+                        <h2>Cocina, guarda y descubre recetas a tu ritmo.</h2>
                         <p>
-                            Esta pantalla ya puede recibir tus recetas reales. Despues podemos mejorar
-                            el panel de admin para crear recetas con imagen, precio, categoria y vista previa.
+                            Explora ideas para todos los dias, guarda tus favoritas y desbloquea
+                            recetas premium cuando quieras cocinar algo especial.
                         </p>
                     </div>
                     <div className="home-quick-links">

@@ -41,13 +41,14 @@ export const getReceta = async (id) => {
 export const createReceta = async (receta) => {
     try {
         const token = localStorage.getItem("token");
+        const esFormData = receta instanceof FormData;
         const response = await fetch(`${import.meta.env.VITE_API_URL}/api/recetas`, {
             method: 'POST',
             headers: {
                 Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json'
+                ...(esFormData ? {} : { 'Content-Type': 'application/json' })
             },
-            body: JSON.stringify(receta)
+            body: esFormData ? receta : JSON.stringify(receta)
         });
 
         const data = await response.json();
@@ -62,13 +63,14 @@ export const createReceta = async (receta) => {
 export const updateReceta = async (id, receta) => {
     try {
         const token = localStorage.getItem("token");
+        const esFormData = receta instanceof FormData;
         const response = await fetch(`${import.meta.env.VITE_API_URL}/api/recetas/${id}`, {
-            method: 'PUT',
+            method: esFormData ? 'POST' : 'PUT',
             headers: {
                 Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json'
+                ...(esFormData ? {} : { 'Content-Type': 'application/json' })
             },
-            body: JSON.stringify(receta)
+            body: esFormData ? receta : JSON.stringify(receta)
         });
 
         const data = await response.json();

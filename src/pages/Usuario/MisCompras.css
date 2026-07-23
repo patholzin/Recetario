@@ -162,7 +162,7 @@
 
 .mis-compra-body dl {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 10px;
     margin: 18px 0 0;
 }
@@ -184,6 +184,7 @@
 .mis-compra-body dd {
     margin: 6px 0 0;
     color: #221b15;
+    overflow-wrap: anywhere;
     font-weight: 950;
 }
 
@@ -202,17 +203,99 @@
 }
 
 .mis-compra-recibo footer a,
+.mis-compra-recibo footer button,
 .mis-compras-empty a {
     min-height: 42px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    border: 0;
     border-radius: 12px;
     background: #221b15;
     color: #fff;
     padding: 0 14px;
+    font: inherit;
     font-weight: 950;
     text-decoration: none;
+    cursor: pointer;
+}
+
+.mis-compra-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.mis-compra-notice {
+    border: 1px solid #ffe2a5;
+    border-radius: 14px;
+    background: #fff7df;
+    padding: 12px;
+    color: #7a5c16 !important;
+    font-weight: 850 !important;
+}
+
+.mis-compra-review {
+    display: grid;
+    gap: 12px;
+    border-top: 1px dashed #dfd2c1;
+    background: #fff;
+    padding: 18px 22px 22px;
+}
+
+.mis-compra-review h3 {
+    margin: 6px 0 0;
+    color: #221b15;
+    font-size: 22px;
+    font-weight: 950;
+}
+
+.mis-stars {
+    display: inline-flex;
+    gap: 4px;
+}
+
+.mis-stars button {
+    width: 36px;
+    height: 36px;
+    border: 1px solid #eadfd0;
+    border-radius: 10px;
+    background: #fffaf3;
+    color: #c7b9a7;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.mis-stars button.active {
+    border-color: #ffdc6a;
+    background: #fff4c8;
+    color: #d99a00;
+}
+
+.mis-compra-review textarea {
+    width: 100%;
+    border: 1px solid #eadfd0;
+    border-radius: 14px;
+    background: #fffaf3;
+    color: #221b15;
+    padding: 12px;
+    font: inherit;
+    font-weight: 750;
+    resize: vertical;
+    outline: none;
+}
+
+.mis-compra-review > button {
+    width: max-content;
+    min-height: 42px;
+    border: 0;
+    border-radius: 12px;
+    background: #6c8b2f;
+    color: #fff;
+    padding: 0 14px;
+    font: inherit;
+    font-weight: 950;
+    cursor: pointer;
 }
 
 .mis-compras-empty,

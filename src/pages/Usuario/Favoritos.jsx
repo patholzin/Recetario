@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Loading from "../../components/Loading";
 import { UserContext } from "../../context/UserProvider";
 import { getFavoritos, removeFavorito } from "../../helpers/favoritos";
+import { imagenFallback, recetaImagen } from "../../helpers/images";
 import "./Favoritos.css";
 
 const fecha = (valor) =>
@@ -86,7 +87,7 @@ const Favoritos = () => {
 
                         return (
                             <article key={favorito.id} className="favorito-card">
-                                <img src={receta?.imagen || "/img/fondo-login.webp"} alt={receta?.titulo || "Receta"} />
+                                <img src={recetaImagen(receta?.imagen)} alt={receta?.titulo || "Receta"} onError={imagenFallback} />
                                 <div>
                                     <small>{receta?.categoria?.nombre || "Sin categoria"} · guardada {fecha(favorito.created_at)}</small>
                                     <h2>{receta?.titulo || "Receta eliminada"}</h2>

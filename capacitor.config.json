@@ -1,0 +1,14 @@
+{
+  "appId": "com.chefia.app",
+  "appName": "ChefIA",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}

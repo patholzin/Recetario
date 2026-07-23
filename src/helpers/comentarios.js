@@ -20,6 +20,7 @@ export const getComentarios = async (id = null) => {
         return data.filter((comentario) => comentario.receta_id === Number(id));
     } catch (error) {
         console.log(error);
+        throw error;
     }
 }
 
@@ -44,6 +45,7 @@ export const deleteComentario = async (id) => {
         return data.message;
     } catch (error) {
         console.log(error);
+        throw error;
     }
 }
 
@@ -57,7 +59,7 @@ export const storeComentario = async (receta_id, usuario_id, contenido) => {
                 Authorization: `Bearer ${token}`,
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ receta_id, usuario_id, contenido })
+            body: JSON.stringify({ receta_id, contenido })
         });
 
         const data = await response.json();
@@ -73,4 +75,21 @@ export const storeComentario = async (receta_id, usuario_id, contenido) => {
     }
 }
 
-export default { getComentarios, deleteComentario, storeComentario };
+export const updateComentario = async (id, contenido) => {
+    const token = localStorage.getItem("token");
+
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/api/comentarios/${id}`, {
+        method: 'PUT',
+        headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ contenido })
+    });
+
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || "Error al actualizar comentario");
+    return data;
+}
+
+export default { getComentarios, deleteComentario, storeComentario, updateComentario };

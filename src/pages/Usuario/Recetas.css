@@ -280,6 +280,35 @@
     line-height: 1.45;
 }
 
+.recetas-mini-recibo {
+    display: grid;
+    gap: 5px;
+    margin-top: 12px;
+    border: 1px solid #cfe39a;
+    border-radius: 14px;
+    background: #f5fbdf;
+    padding: 12px;
+}
+
+.recetas-mini-recibo b {
+    color: #221b15;
+    font-size: 12px;
+    font-weight: 950;
+}
+
+.recetas-mini-recibo span {
+    color: #5f5549;
+    font-size: 12px;
+    font-weight: 850;
+}
+
+.recetas-mini-recibo a {
+    color: #547018;
+    font-size: 12px;
+    font-weight: 950;
+    text-decoration: none;
+}
+
 .recetas-feed {
     display: grid;
     gap: 18px;
@@ -360,6 +389,11 @@
 .receta-post-meta span.comprada {
     background: #eef7d5;
     color: #547018;
+}
+
+.receta-post-meta span.own {
+    background: #e9f4ff;
+    color: #17628f;
 }
 
 .receta-post-body {
@@ -482,7 +516,8 @@
 }
 
 .receta-actions button,
-.receta-detail-link {
+.receta-detail-link,
+.receta-order-link {
     min-height: 44px;
     display: inline-flex;
     align-items: center;
@@ -500,7 +535,8 @@
 }
 
 .receta-actions button:hover,
-.receta-detail-link:hover {
+.receta-detail-link:hover,
+.receta-order-link:hover {
     background: #f5efe7;
 }
 
@@ -514,12 +550,25 @@
 }
 
 .receta-actions button span,
-.receta-detail-link span {
+.receta-detail-link span,
+.receta-order-link span {
     font-size: 20px;
+}
+
+.receta-actions b,
+.receta-detail-link b,
+.receta-order-link b {
+    font: inherit;
+    font-weight: 950;
 }
 
 .receta-detail-link {
     color: #547018;
+}
+
+.receta-order-link {
+    background: #fff6d8;
+    color: #8a6500;
 }
 
 .recetas-empty {
@@ -537,6 +586,249 @@
     margin: 10px 0 0;
     color: #756a5d;
     font-weight: 750;
+}
+
+.checkout-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+}
+
+.checkout-backdrop {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    background: rgba(31, 27, 22, 0.56);
+    backdrop-filter: blur(5px);
+}
+
+.checkout-modal {
+    position: relative;
+    width: min(920px, 100%);
+    display: grid;
+    grid-template-columns: 0.9fr 1fr;
+    gap: 22px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 24px;
+    background: #fff;
+    padding: 22px;
+    box-shadow: 0 30px 90px rgba(31, 27, 22, 0.32);
+}
+
+.checkout-card-preview {
+    min-height: 320px;
+    display: grid;
+    align-content: space-between;
+    border-radius: 22px;
+    background:
+        radial-gradient(circle at top right, rgba(185, 220, 85, 0.48), transparent 32%),
+        linear-gradient(135deg, #1f1b16, #6c8b2f);
+    color: #fff;
+    padding: 28px;
+    overflow: hidden;
+}
+
+.checkout-card-preview span {
+    width: max-content;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 950;
+    text-transform: uppercase;
+}
+
+.checkout-card-preview strong {
+    font-size: clamp(24px, 3vw, 36px);
+    font-weight: 850;
+    letter-spacing: 2px;
+}
+
+.checkout-card-preview div {
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.checkout-card-preview small {
+    max-width: 210px;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 900;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.checkout-form {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+}
+
+.checkout-title span {
+    color: #6c8b2f;
+    font-size: 12px;
+    font-weight: 950;
+    text-transform: uppercase;
+}
+
+.checkout-title h2 {
+    margin: 6px 0 0;
+    color: #221b15;
+    font-size: 34px;
+    line-height: 1;
+    font-weight: 950;
+}
+
+.checkout-title p {
+    margin: 10px 0 0;
+    color: #756a5d;
+    font-size: 14px;
+    font-weight: 750;
+}
+
+.checkout-form label {
+    display: grid;
+    gap: 7px;
+    color: #5f5549;
+    font-size: 12px;
+    font-weight: 950;
+    text-transform: uppercase;
+}
+
+.checkout-form input {
+    width: 100%;
+    min-height: 48px;
+    border: 1px solid #e1d6c7;
+    border-radius: 14px;
+    background: #fffaf3;
+    color: #221b15;
+    padding: 0 14px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 850;
+    outline: none;
+    text-transform: none;
+}
+
+.checkout-form input:focus {
+    border-color: #7d9d35;
+    box-shadow: 0 0 0 4px rgba(125, 157, 53, 0.14);
+}
+
+.checkout-methods {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.checkout-methods button {
+    min-height: 46px;
+    border: 1px solid #e1d6c7;
+    border-radius: 14px;
+    background: #fffaf3;
+    color: #4a4035;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 950;
+    cursor: pointer;
+}
+
+.checkout-methods button.active {
+    border-color: #a4c93a;
+    background: #eef7d5;
+    color: #547018;
+    box-shadow: 0 10px 20px rgba(108, 139, 47, 0.12);
+}
+
+.checkout-cash-box {
+    border: 1px dashed #d8c8b4;
+    border-radius: 16px;
+    background: #fffaf3;
+    padding: 16px;
+}
+
+.checkout-cash-box strong {
+    color: #221b15;
+    font-weight: 950;
+}
+
+.checkout-cash-box p {
+    margin: 8px 0 0;
+    color: #756a5d;
+    font-size: 14px;
+    font-weight: 750;
+    line-height: 1.5;
+}
+
+.checkout-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.checkout-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid #eadfd0;
+    border-radius: 16px;
+    background: #fbf7f0;
+    padding: 14px;
+}
+
+.checkout-summary span {
+    color: #756a5d;
+    font-weight: 850;
+}
+
+.checkout-summary strong {
+    color: #5d771e;
+    font-size: 22px;
+    font-weight: 950;
+}
+
+.checkout-error {
+    margin: 0;
+    border: 1px solid #ffd1d1;
+    border-radius: 14px;
+    background: #fff0f0;
+    color: #9f1d1d;
+    padding: 12px;
+    font-weight: 850;
+}
+
+.checkout-actions {
+    display: grid;
+    grid-template-columns: 0.8fr 1fr;
+    gap: 10px;
+}
+
+.checkout-actions button {
+    min-height: 48px;
+    border: 1px solid #e1d6c7;
+    border-radius: 14px;
+    background: #fff;
+    color: #221b15;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 950;
+    cursor: pointer;
+}
+
+.checkout-actions button:last-child {
+    border-color: #221b15;
+    background: #221b15;
+    color: #fff;
+}
+
+.checkout-actions button:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
 }
 
 @media (max-width: 1180px) {
@@ -567,16 +859,19 @@
 
 @media (max-width: 620px) {
     .recetas-page {
-        margin: 0 -2px;
+        margin: 0 -10px;
     }
 
     .recetas-hero {
-        border-radius: 16px;
-        padding: 18px;
+        border-radius: 0 0 18px 18px;
+        padding: 14px 16px 16px;
+        box-shadow: 0 10px 24px rgba(47, 35, 23, 0.15);
     }
 
     .recetas-hero h1 {
-        font-size: 32px;
+        margin-top: 5px;
+        font-size: 30px;
+        line-height: 1.06;
     }
 
     .recetas-hero p {
@@ -584,25 +879,27 @@
     }
 
     .recetas-search-card {
+        margin-top: 2px;
         border-radius: 16px;
-        padding: 14px;
+        padding: 12px;
     }
 
     .recetas-search-card input {
-        min-height: 46px;
+        min-height: 44px;
         margin-top: 8px;
+        border-radius: 13px;
     }
 
     .recetas-filter-grid {
         grid-template-columns: 1fr 1fr;
-        gap: 8px;
+        gap: 7px;
     }
 
     .recetas-filter-grid select {
-        min-height: 40px;
+        min-height: 38px;
         border-radius: 11px;
         padding: 0 8px;
-        font-size: 12px;
+        font-size: 11px;
     }
 
     .recetas-feed-layout {
@@ -620,32 +917,93 @@
     }
 
     .recetas-cart-card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 6px 12px;
         border-radius: 16px;
-        padding: 14px;
+        padding: 12px 14px;
+    }
+
+    .recetas-cart-head {
+        grid-column: 1 / -1;
+    }
+
+    .recetas-cart-head svg {
+        width: 19px;
+        height: 19px;
+    }
+
+    .recetas-cart-head strong {
+        width: 34px;
+        height: 34px;
+        font-size: 16px;
     }
 
     .recetas-cart-list {
+        grid-column: 1 / -1;
         max-height: 150px;
         overflow-y: auto;
     }
 
+    .recetas-cart-empty {
+        display: none;
+    }
+
+    .recetas-cart-total {
+        margin: 0 !important;
+        border-top: 0;
+        padding-top: 0;
+        font-size: 18px !important;
+    }
+
+    .recetas-cart-card > button {
+        width: auto;
+        min-height: 36px;
+        margin-top: 0;
+        padding: 0 12px;
+        white-space: nowrap;
+    }
+
+    .recetas-cart-card > button:disabled {
+        display: none;
+    }
+
+    .recetas-cart-card small {
+        grid-column: 1 / -1;
+        margin-top: 4px;
+    }
+
+    .recetas-mini-recibo {
+        grid-column: 1 / -1;
+        margin-top: 6px;
+    }
+
     .recetas-feed {
-        gap: 14px;
+        gap: 10px;
+    }
+
+    .receta-post,
+    .recetas-empty {
+        border-radius: 0;
+        border-left: 0;
+        border-right: 0;
+        box-shadow: none;
     }
 
     .receta-post-header {
         gap: 10px;
-        padding: 12px 12px 8px;
+        padding: 10px 12px 6px;
     }
 
     .receta-author > span {
-        width: 42px;
-        height: 42px;
+        width: 40px;
+        height: 40px;
         font-size: 14px;
     }
 
     .receta-author h2 {
-        font-size: 18px;
+        font-size: 17px;
     }
 
     .receta-author p {
@@ -655,37 +1013,48 @@
     .receta-post-meta {
         justify-items: start;
         gap: 4px;
-        font-size: 12px;
+        font-size: 11px;
+    }
+
+    .receta-post-meta span {
+        padding: 5px 8px;
+        font-size: 10px;
     }
 
     .receta-post-body {
-        padding: 6px 12px 12px;
+        padding: 5px 12px 10px;
     }
 
     .receta-post-body h3 {
-        font-size: 25px;
+        font-size: 23px;
     }
 
     .receta-post-body p,
     .receta-post-detail {
-        font-size: 14px;
-        line-height: 1.48;
+        font-size: 13px;
+        line-height: 1.42;
     }
 
     .receta-image-button img {
         max-height: none;
-        aspect-ratio: 4 / 3;
+        aspect-ratio: 1 / 0.82;
     }
 
     .receta-social-summary {
-        padding: 9px 12px;
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+
+    .receta-social-summary > span {
+        width: 22px;
+        height: 22px;
         font-size: 13px;
     }
 
     .receta-actions {
         grid-template-columns: repeat(3, 1fr);
-        gap: 4px;
-        padding: 6px;
+        gap: 2px;
+        padding: 3px 6px 6px;
     }
 
     .receta-actions.has-cart {
@@ -693,15 +1062,56 @@
     }
 
     .receta-actions button,
-    .receta-detail-link {
-        min-height: 40px;
-        gap: 5px;
-        border-radius: 10px;
-        font-size: 12px;
+    .receta-detail-link,
+    .receta-order-link {
+        min-height: 34px;
+        gap: 4px;
+        border-radius: 8px;
+        font-size: 11px;
     }
 
     .receta-actions button span,
-    .receta-detail-link span {
-        font-size: 16px;
+    .receta-detail-link span,
+    .receta-order-link span {
+        font-size: 14px;
+    }
+
+    .receta-actions b,
+    .receta-detail-link b,
+    .receta-order-link b {
+        max-width: 66px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .checkout-overlay {
+        align-items: end;
+        padding: 0;
+    }
+
+    .checkout-modal {
+        width: 100%;
+        max-height: 92dvh;
+        overflow-y: auto;
+        grid-template-columns: 1fr;
+        gap: 14px;
+        border-radius: 24px 24px 0 0;
+        padding: 16px;
+    }
+
+    .checkout-card-preview {
+        min-height: 190px;
+        border-radius: 20px;
+        padding: 20px;
+    }
+
+    .checkout-title h2 {
+        font-size: 28px;
+    }
+
+    .checkout-row,
+    .checkout-actions {
+        grid-template-columns: 1fr 1fr;
     }
 }

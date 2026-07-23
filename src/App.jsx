@@ -14,6 +14,9 @@ import Usuarios from "./pages/Admin/Usuarios";
 import Dashboard from "./pages/Admin/Dashboard";
 import Ventas from "./pages/Admin/Ventas";
 import Reportes from "./pages/Admin/Reportes";
+import NativeBackButton from "./components/NativeBackButton";
+import Pedidos from "./pages/Admin/Pedidos";
+import Resenas from "./pages/Admin/Resenas";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import { UserProvider } from "./context/UserProvider";
@@ -22,6 +25,7 @@ const App = () => {
   return (
     <UserProvider>
       <BrowserRouter>
+        <NativeBackButton />
         <Routes>
           {/* Pública */}
           <Route path="/" element={<Home />} />
@@ -46,6 +50,8 @@ const App = () => {
               <Route path="/usuarios" element={<Usuarios />} />
               <Route path="/categorias" element={<Categorias />} />
               <Route path="/ventas" element={<Ventas />} />
+              <Route path="/pedidos" element={<Pedidos />} />
+              <Route path="/resenas" element={<Resenas />} />
               <Route path="/reportes" element={<Reportes />} />
             </Route>
           </Route>

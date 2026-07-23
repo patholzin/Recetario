@@ -4,12 +4,40 @@ import { UserContext } from "../../context/UserProvider.jsx";
 import "./AuthPage.css";
 
 const mensajeError = (data, fallback) => {
+    if (data?.status === "suspended") {
+        const motivo = data.reason || "Revision administrativa de la cuenta.";
+        const hasta = data.suspended_indefinitely
+            ? "La suspension es por tiempo indefinido."
+            : data.suspended_until
+                ? `La suspension termina el ${new Date(data.suspended_until).toLocaleString("es-MX", {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                })}.`
+                : "La suspension esta activa temporalmente.";
+
+        return `Tu cuenta esta suspendida.\nMotivo: ${motivo}\n${hasta}\nSi crees que es un error, contacta al administrador.`;
+    }
+
     if (data?.errors) {
         const primerError = Object.values(data.errors).flat()[0];
         if (primerError) return primerError;
     }
 
     return data?.message || fallback;
+};
+
+const mensajeConexion = (error) => {
+    const apiUrl = import.meta.env.VITE_API_URL || "VITE_API_URL no definida";
+    const detalle = error?.message ? ` Detalle: ${error.message}.` : "";
+
+    console.error("ChefIA error de conexion", {
+        apiUrl,
+        errorName: error?.name,
+        errorMessage: error?.message,
+        error,
+    });
+
+    return `No pudimos conectar con el servidor. API: ${apiUrl}.${detalle}`;
 };
 
 const AuthPage = () => {
@@ -56,8 +84,7 @@ const AuthPage = () => {
             setUser(data.user);
             navigate(data.user.role === "admin" ? "/dashboard" : "/recetas", { replace: true });
         } catch (error) {
-            setMensaje("No pudimos conectar con el servidor. Intenta de nuevo.");
-            console.log(error);
+            setMensaje(mensajeConexion(error));
         } finally {
             setCargando(false);
         }
@@ -96,8 +123,7 @@ const AuthPage = () => {
             setUser(data.user);
             navigate("/recetas", { replace: true });
         } catch (error) {
-            setMensaje("No pudimos conectar con el servidor. Intenta de nuevo.");
-            console.log(error);
+            setMensaje(mensajeConexion(error));
         } finally {
             setCargando(false);
         }

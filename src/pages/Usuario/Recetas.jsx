@@ -6,6 +6,7 @@ import { UserContext } from "../../context/UserProvider";
 import { getComentarios } from "../../helpers/comentarios";
 import { comprarRecetas } from "../../helpers/compras";
 import { addFavorito, getFavoritos, removeFavorito } from "../../helpers/favoritos";
+import { imagenFallback, recetaImagen } from "../../helpers/images";
 import { getRecetas } from "../../helpers/recetas";
 import "./Recetas.css";
 
@@ -47,6 +48,15 @@ const Recetas = () => {
     const [comprando, setComprando] = useState(false);
     const [mensajeCompra, setMensajeCompra] = useState("");
     const [modal, setModal] = useState({ open: false, receta: null });
+    const [checkoutOpen, setCheckoutOpen] = useState(false);
+    const [recibo, setRecibo] = useState(null);
+    const [metodoPago, setMetodoPago] = useState("tarjeta");
+    const [tarjeta, setTarjeta] = useState({
+        numero: "",
+        nombre: user?.name || "",
+        expiracion: "",
+        cvv: "",
+    });
     const [carrito, setCarrito] = useState(() => {
         try {
             return JSON.parse(localStorage.getItem("chefia_carrito") || "[]");
@@ -69,7 +79,7 @@ const Recetas = () => {
             setCarrito((prev) =>
                 prev.filter((item) => {
                     const recetaActual = recetasData?.find((receta) => receta.id === item.id);
-                    return recetaActual?.bloqueada;
+                    return recetaActual?.bloqueada && !recetaActual?.pedido_activo;
                 })
             );
         } catch (error) {
@@ -138,13 +148,13 @@ const Recetas = () => {
 
         return [...filtradas].sort((a, b) => {
             if (ordenFiltro === "populares") {
-                return Number(b.favoritos_count || favoritosPorReceta[b.id] || 0)
-                    - Number(a.favoritos_count || favoritosPorReceta[a.id] || 0);
+                return Number(favoritosPorReceta[b.id] ?? b.favoritos_count ?? 0)
+                    - Number(favoritosPorReceta[a.id] ?? a.favoritos_count ?? 0);
             }
 
             if (ordenFiltro === "comentadas") {
-                return Number(b.comentarios_count || comentariosPorReceta[b.id] || 0)
-                    - Number(a.comentarios_count || comentariosPorReceta[a.id] || 0);
+                return Number(comentariosPorReceta[b.id] ?? b.comentarios_count ?? 0)
+                    - Number(comentariosPorReceta[a.id] ?? a.comentarios_count ?? 0);
             }
 
             if (ordenFiltro === "tiempo") {
@@ -179,6 +189,11 @@ const Recetas = () => {
             if (favoritoActual) {
                 await removeFavorito(favoritoActual.id);
                 setFavoritos((prev) => prev.filter((favorito) => favorito.id !== favoritoActual.id));
+                setRecetas((prev) => prev.map((item) => (
+                    item.id === receta.id
+                        ? { ...item, favoritos_count: Math.max(Number(item.favoritos_count || 0) - 1, 0) }
+                        : item
+                )));
             } else {
                 const favoritoCreado = await addFavorito(user.id, receta.id);
                 setFavoritos((prev) => [
@@ -191,6 +206,11 @@ const Recetas = () => {
                         receta,
                     },
                 ]);
+                setRecetas((prev) => prev.map((item) => (
+                    item.id === receta.id
+                        ? { ...item, favoritos_count: Number(item.favoritos_count || 0) + 1 }
+                        : item
+                )));
             }
         } catch (error) {
             console.log(error);
@@ -219,6 +239,7 @@ const Recetas = () => {
 
     const toggleCarrito = (receta) => {
         setMensajeCompra("");
+        setRecibo(null);
         setCarrito((prev) => {
             if (prev.some((item) => item.id === receta.id)) {
                 return prev.filter((item) => item.id !== receta.id);
@@ -235,16 +256,92 @@ const Recetas = () => {
         });
     };
 
-    const comprarCarrito = async () => {
+    const limpiarNumeroTarjeta = (valor) => valor.replace(/\D+/g, "").slice(0, 16);
+
+    const formatearNumeroTarjeta = (valor) => {
+        const limpio = limpiarNumeroTarjeta(valor);
+        return limpio.replace(/(.{4})/g, "$1 ").trim();
+    };
+
+    const formatearExpiracion = (valor) => {
+        const limpio = valor.replace(/\D+/g, "").slice(0, 4);
+        if (limpio.length <= 2) return limpio;
+        return `${limpio.slice(0, 2)}/${limpio.slice(2)}`;
+    };
+
+    const abrirCheckout = () => {
+        setMensajeCompra("");
+        setRecibo(null);
+        if (carrito.length > 0) setCheckoutOpen(true);
+    };
+
+    const cerrarCheckout = () => {
+        if (!comprando) setCheckoutOpen(false);
+    };
+
+    const comprarCarrito = async (event) => {
+        event.preventDefault();
         if (carrito.length === 0) return;
+
+        const numeroLimpio = limpiarNumeroTarjeta(tarjeta.numero);
+        if (
+            metodoPago === "tarjeta"
+            && (numeroLimpio.length < 16 || tarjeta.cvv.length < 3 || tarjeta.expiracion.length < 5 || !tarjeta.nombre.trim())
+        ) {
+            setMensajeCompra("Completa los datos de la tarjeta simulada.");
+            return;
+        }
 
         setComprando(true);
         setMensajeCompra("");
 
         try {
-            await comprarRecetas(carrito.map((receta) => receta.id));
+            const resultado = await comprarRecetas(
+                carrito.map((receta) => receta.id),
+                metodoPago === "tarjeta"
+                    ? {
+                        numero: numeroLimpio,
+                        nombre: tarjeta.nombre,
+                        expiracion: tarjeta.expiracion,
+                        cvv: tarjeta.cvv,
+                    }
+                    : null,
+                metodoPago,
+            );
+            const compras = Array.isArray(resultado?.compras) ? resultado.compras : [];
+            const referencia = compras[0]?.referencia_pago || `CHF-${Date.now()}`;
+            const ultimos4 = compras[0]?.tarjeta_ultimos4 || numeroLimpio.slice(-4);
+            const referenciaEfectivo = compras[0]?.referencia_efectivo;
+            const estado = compras[0]?.estado;
+
+            if (metodoPago === "tarjeta" && ultimos4) {
+                localStorage.setItem(
+                    "chefia_tarjeta_demo",
+                    JSON.stringify({
+                        ultimos4,
+                        nombre: tarjeta.nombre,
+                        expiracion: tarjeta.expiracion,
+                    })
+                );
+            }
+
+            setRecibo({
+                compras,
+                referencia,
+                ultimos4,
+                referenciaEfectivo,
+                estado,
+                metodoPago,
+                total: totalCarrito,
+                fecha: new Date().toISOString(),
+            });
             setCarrito([]);
-            setMensajeCompra("Compra simulada lista. Tus recetas quedaron desbloqueadas.");
+            setCheckoutOpen(false);
+            setMensajeCompra(
+                metodoPago === "efectivo_oxxo"
+                    ? `Pedido creado. Paga con la referencia ${referenciaEfectivo || referencia}.`
+                    : "Pago registrado. Espera a que el admin envie tu receta."
+            );
             await cargarDatos();
         } catch (err) {
             setMensajeCompra(err.message || "No se pudo completar la compra.");
@@ -354,10 +451,21 @@ const Recetas = () => {
                             <p className="recetas-cart-empty">Agrega recetas premium para comprarlas juntas.</p>
                         )}
                         <p className="recetas-cart-total">${totalCarrito.toFixed(2)} MXN</p>
-                        <button type="button" onClick={comprarCarrito} disabled={comprando || carrito.length === 0}>
-                            {comprando ? "Procesando..." : "Pagar tarjeta demo"}
+                        <button type="button" onClick={abrirCheckout} disabled={comprando || carrito.length === 0}>
+                            Continuar al pago
                         </button>
                         {mensajeCompra && <small>{mensajeCompra}</small>}
+                        {recibo && (
+                            <div className="recetas-mini-recibo">
+                                <b>{recibo.estado === "pendiente_pago" ? "Pedido pendiente" : "Recibo"} {recibo.referencia}</b>
+                                <span>
+                                    {recibo.metodoPago === "efectivo_oxxo"
+                                        ? `Referencia OXXO: ${recibo.referenciaEfectivo}`
+                                        : `Tarjeta terminada en ${recibo.ultimos4}`}
+                                </span>
+                                <Link to="/mis-compras">Ver en tus compras</Link>
+                            </div>
+                        )}
                     </div>
                 </aside>
 
@@ -371,9 +479,11 @@ const Recetas = () => {
                         recetasFiltradas.map((receta) => {
                             const favoritoActual = favoritoDeUsuario(receta.id);
                             const totalFavoritos = receta.favoritos_count ?? favoritosPorReceta[receta.id] ?? 0;
-                            const totalComentarios = receta.comentarios_count ?? comentariosPorReceta[receta.id] ?? 0;
+                            const totalComentarios = comentariosPorReceta[receta.id] ?? receta.comentarios_count ?? 0;
                             const bloqueada = receta.es_premium && receta.bloqueada;
                             const comprada = receta.es_premium && receta.comprada;
+                            const pedidoActivo = receta.pedido_activo;
+                            const esPropia = Number(receta.usuario_id) === Number(user?.id);
 
                             return (
                                 <article key={receta.id} className="receta-post">
@@ -387,8 +497,13 @@ const Recetas = () => {
                                         </div>
 
                                         <div className="receta-post-meta">
-                                            {comprada && <span className="comprada">Comprada</span>}
-                                            {receta.es_premium && !comprada && <span>Premium ${receta.precio}</span>}
+                                            {esPropia && (
+                                                <span className="own">
+                                                    Es tuya{receta.es_premium ? " - Premium" : ""}
+                                                </span>
+                                            )}
+                                            {!esPropia && comprada && <span className="comprada">Comprada</span>}
+                                            {!esPropia && receta.es_premium && !comprada && <span>Premium ${receta.precio}</span>}
                                             <small>{receta.tiempo_preparacion || "--"} min</small>
                                         </div>
                                     </header>
@@ -419,7 +534,11 @@ const Recetas = () => {
                                             className="receta-image-button"
                                             onClick={() => abrirComentarios(receta)}
                                         >
-                                            <img src={receta.imagen} alt={receta.titulo} />
+                                            <img
+                                                src={recetaImagen(receta.imagen)}
+                                                alt={receta.titulo}
+                                                onError={imagenFallback}
+                                            />
                                         </button>
                                     )}
 
@@ -439,24 +558,30 @@ const Recetas = () => {
                                             onClick={() => toggleFavorito(receta)}
                                         >
                                             <span>♥</span>
-                                            {favoritoActual ? "Guardado" : "Me gusta"}
+                                            <b>{favoritoActual ? "Guardado" : "Me gusta"}</b>
                                         </button>
                                         <button type="button" onClick={() => abrirComentarios(receta)}>
                                             <span>●</span>
-                                            Comentar
+                                            <b>Comentar</b>
                                         </button>
                                         <Link className="receta-detail-link" to={`/recetas/${receta.id}`}>
                                             <span>↗</span>
-                                            Ver detalle
+                                            <b>Ver detalle</b>
                                         </Link>
-                                        {bloqueada && (
+                                        {bloqueada && pedidoActivo && (
+                                            <Link className="receta-order-link" to="/mis-compras">
+                                                <span>!</span>
+                                                <b>{pedidoActivo.estado === "enviado" ? "Recibir" : "Pedido activo"}</b>
+                                            </Link>
+                                        )}
+                                        {bloqueada && !pedidoActivo && (
                                             <button
                                                 type="button"
                                                 className={estaEnCarrito(receta.id) ? "in-cart" : ""}
                                                 onClick={() => toggleCarrito(receta)}
                                             >
                                                 <span>$</span>
-                                                {estaEnCarrito(receta.id) ? "En carrito" : "Agregar"}
+                                                <b>{estaEnCarrito(receta.id) ? "En carrito" : "Agregar"}</b>
                                             </button>
                                         )}
                                     </footer>
@@ -474,6 +599,121 @@ const Recetas = () => {
                 onCommentCreated={handleComentarioCreado}
                 onCommentDeleted={handleComentarioEliminado}
             />
+
+            {checkoutOpen && (
+                <div className="checkout-overlay" role="dialog" aria-modal="true">
+                    <button
+                        type="button"
+                        className="checkout-backdrop"
+                        aria-label="Cerrar pago"
+                        onClick={cerrarCheckout}
+                    />
+
+                    <form className="checkout-modal" onSubmit={comprarCarrito}>
+                        <div className="checkout-card-preview">
+                            <span>ChefIA</span>
+                            <strong>{formatearNumeroTarjeta(tarjeta.numero) || "1234 5678 9012 3456"}</strong>
+                            <div>
+                                <small>{tarjeta.nombre || "Nombre del titular"}</small>
+                                <small>{tarjeta.expiracion || "MM/AA"}</small>
+                            </div>
+                        </div>
+
+                        <div className="checkout-form">
+                            <div className="checkout-title">
+                                <span>Metodo de pago</span>
+                                <h2>Pagar recetas premium</h2>
+                                <p>Elige tarjeta para pagar al momento o efectivo para generar referencia OXXO.</p>
+                            </div>
+
+                            <div className="checkout-methods">
+                                <button
+                                    type="button"
+                                    className={metodoPago === "tarjeta" ? "active" : ""}
+                                    onClick={() => setMetodoPago("tarjeta")}
+                                >
+                                    Tarjeta
+                                </button>
+                                <button
+                                    type="button"
+                                    className={metodoPago === "efectivo_oxxo" ? "active" : ""}
+                                    onClick={() => setMetodoPago("efectivo_oxxo")}
+                                >
+                                    Efectivo OXXO
+                                </button>
+                            </div>
+
+                            {metodoPago === "tarjeta" ? (
+                                <>
+                                    <label>
+                                        Numero de tarjeta
+                                        <input
+                                            inputMode="numeric"
+                                            value={formatearNumeroTarjeta(tarjeta.numero)}
+                                            onChange={(e) => setTarjeta({ ...tarjeta, numero: e.target.value })}
+                                            placeholder="1234 5678 9012 3456"
+                                            required
+                                        />
+                                    </label>
+
+                                    <label>
+                                        Nombre del titular
+                                        <input
+                                            value={tarjeta.nombre}
+                                            onChange={(e) => setTarjeta({ ...tarjeta, nombre: e.target.value })}
+                                            placeholder="Nombre como aparece en la tarjeta"
+                                            required
+                                        />
+                                    </label>
+
+                                    <div className="checkout-row">
+                                        <label>
+                                            Expira
+                                            <input
+                                                inputMode="numeric"
+                                                value={tarjeta.expiracion}
+                                                onChange={(e) => setTarjeta({ ...tarjeta, expiracion: formatearExpiracion(e.target.value) })}
+                                                placeholder="MM/AA"
+                                                required
+                                            />
+                                        </label>
+
+                                        <label>
+                                            CVV
+                                            <input
+                                                inputMode="numeric"
+                                                value={tarjeta.cvv}
+                                                onChange={(e) => setTarjeta({ ...tarjeta, cvv: e.target.value.replace(/\D+/g, "").slice(0, 4) })}
+                                                placeholder="123"
+                                                required
+                                            />
+                                        </label>
+                                    </div>
+                                </>
+                            ) : (
+                                <div className="checkout-cash-box">
+                                    <strong>Pago en efectivo simulado</strong>
+                                    <p>Al confirmar se generara una referencia OXXO. El admin debe marcar el pedido como pagado para desbloquear la receta.</p>
+                                </div>
+                            )}
+
+                            <div className="checkout-summary">
+                                <span>{carrito.length} receta{carrito.length === 1 ? "" : "s"}</span>
+                                <strong>${totalCarrito.toFixed(2)} MXN</strong>
+                            </div>
+
+                            {mensajeCompra && <p className="checkout-error">{mensajeCompra}</p>}
+
+                            <div className="checkout-actions">
+                                <button type="button" onClick={cerrarCheckout}>Cancelar</button>
+                                <button type="submit" disabled={comprando}>
+                                    {comprando ? "Procesando..." : metodoPago === "efectivo_oxxo" ? "Generar referencia" : "Confirmar pago"}
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            )}
         </div>
     );
 };

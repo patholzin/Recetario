@@ -1,0 +1,96 @@
+@import "./Usuarios.css";
+
+.resenas-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    margin-top: 22px;
+}
+
+.resenas-ranking {
+    display: grid;
+    gap: 12px;
+    padding: 22px;
+}
+
+.resenas-ranking > div {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    border: 1px solid #eadfd0;
+    border-radius: 16px;
+    background: #fbf7f0;
+    padding: 14px;
+}
+
+.resenas-ranking > div > span {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: #221b15;
+    color: #fff;
+    font-weight: 950;
+}
+
+.resenas-ranking strong,
+.resenas-list h3 {
+    color: #221b15;
+    font-weight: 950;
+}
+
+.resenas-ranking small,
+.resenas-list small,
+.resenas-list p {
+    color: #756a5d;
+    font-weight: 800;
+}
+
+.resenas-ranking b {
+    color: #d99a00;
+    font-size: 20px;
+    font-weight: 950;
+}
+
+.resenas-list-panel {
+    margin-top: 22px;
+}
+
+.resenas-list {
+    display: grid;
+    gap: 12px;
+    padding: 22px;
+}
+
+.resenas-list article {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 18px;
+    border: 1px solid #eadfd0;
+    border-radius: 16px;
+    background: #fffaf3;
+    padding: 16px;
+}
+
+.resenas-list span {
+    color: #d99a00;
+    letter-spacing: 2px;
+}
+
+.resenas-list h3 {
+    margin: 8px 0 4px;
+}
+
+.resenas-list p {
+    margin: 0;
+    line-height: 1.55;
+}
+
+@media (max-width: 1000px) {
+    .resenas-grid,
+    .resenas-list article {
+        grid-template-columns: 1fr;
+    }
+}

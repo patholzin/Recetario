@@ -1,0 +1,89 @@
+@import "./Usuarios.css";
+
+.pedidos-panel {
+    margin-top: 22px;
+    overflow: hidden;
+}
+
+.pedidos-table td {
+    vertical-align: top;
+}
+
+.pedidos-table td strong,
+.pedidos-table td small {
+    display: block;
+}
+
+.pedidos-table td small {
+    margin-top: 4px;
+    color: #756a5d;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.pedido-status {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 7px 10px;
+    background: #f0f3e6;
+    color: #5d771e;
+    font-size: 12px;
+    font-weight: 950;
+    white-space: nowrap;
+}
+
+.pedido-status.pendiente_pago {
+    background: #fff7df;
+    color: #9a6900;
+}
+
+.pedido-status.cancelado,
+.pedido-status.eliminado {
+    background: #fff0f0;
+    color: #9f1d1d;
+}
+
+.pedido-status.enviado {
+    background: #eaf3ff;
+    color: #1d5c9f;
+}
+
+.pedido-status.entregado {
+    background: #eef7d5;
+    color: #547018;
+}
+
+.pedido-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.pedido-actions button {
+    min-height: 34px;
+    border: 1px solid #dfd2c1;
+    border-radius: 10px;
+    background: #fff;
+    color: #221b15;
+    padding: 0 10px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 950;
+    cursor: pointer;
+}
+
+.pedido-actions button.danger {
+    border-color: #ffd1d1;
+    background: #fff0f0;
+    color: #9f1d1d;
+}
+
+.pedido-actions button.muted {
+    color: #756a5d;
+}
+
+.pedido-actions button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
